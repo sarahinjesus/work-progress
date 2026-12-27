@@ -986,12 +986,13 @@
     return h;
   }
   function calModalFormHtml(){
-    if(data.categories.length===0){ return '<div class="cal-addempty">먼저 카테고리별 업무 탭에서 카테고리를 하나 만들어 주세요.</div>'; }
-    if(!calAddCat || !data.categories.some(function(c){return c.id===calAddCat;})){ calAddCat=data.categories[0].id; }
-    var cat=data.categories.find(function(c){return c.id===calAddCat;});
+    var activeCats=data.categories.filter(function(c){ return !catStats(c.id).complete; });
+    if(activeCats.length===0){ return '<div class="cal-addempty">'+(data.categories.length===0?'먼저 카테고리별 업무 탭에서 카테고리를 하나 만들어 주세요.':'추가할 수 있는 카테고리가 없어요. 진행 중인 카테고리를 먼저 만들어 주세요.')+'</div>'; }
+    if(!calAddCat || !activeCats.some(function(c){return c.id===calAddCat;})){ calAddCat=activeCats[0].id; }
+    var cat=activeCats.find(function(c){return c.id===calAddCat;});
     var subs=(cat&&cat.subs)||[];
     if(calAddSub && !subs.some(function(s){return s.id===calAddSub;})){ calAddSub=""; }
-    var catOpts=data.categories.map(function(c){ return '<option value="'+c.id+'"'+(c.id===calAddCat?' selected':'')+'>'+escapeHtml(c.name)+'</option>'; }).join("");
+    var catOpts=activeCats.map(function(c){ return '<option value="'+c.id+'"'+(c.id===calAddCat?' selected':'')+'>'+escapeHtml(c.name)+'</option>'; }).join("");
     var subOpts='<option value=""'+(calAddSub===""?' selected':'')+'>기본</option>'+subs.map(function(s){ return '<option value="'+s.id+'"'+(s.id===calAddSub?' selected':'')+'>'+escapeHtml(s.name)+'</option>'; }).join("");
     var h='<div class="cal-modal-form">';
     h+='<label class="cal-modal-label">카테고리</label>';
