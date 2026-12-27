@@ -282,6 +282,35 @@
   .cal-more{font-size:10.5px;font-weight:700;color:var(--text-sub);padding-left:4px;}
   .cal-hint{background:#fff;border-radius:12px;padding:20px;margin-top:16px;color:var(--text-sub);font-size:13.5px;line-height:1.6;box-shadow:0 6px 16px rgba(20,36,58,.1);}
   #calDetail{margin-top:18px;}
+  .cal-addbox{background:#fff;border:1px solid rgba(255,255,255,.85);border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:0 6px 16px rgba(20,36,58,.12);}
+  .cal-addbox-title{font-size:12.5px;font-weight:800;color:var(--navy-700);margin-bottom:10px;}
+  .cal-addrow{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+  .cal-addrow:last-child{margin-bottom:0;}
+  .cal-add-cat,.cal-add-sub{flex:1;min-width:130px;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-weight:700;font-family:inherit;background:#fff;color:var(--text);cursor:pointer;}
+  .cal-add-cat:focus,.cal-add-sub:focus{outline:none;border-color:var(--accent);}
+  .cal-add-sub:disabled{color:var(--gray);background:var(--gray-light);cursor:default;}
+  .cal-add-title{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);background:var(--gray-light);}
+  .cal-add-title:focus{outline:none;background:#fff;border-color:var(--accent);}
+  .cal-add-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;font-family:inherit;}
+  .cal-add-btn:hover{background:var(--accent-dark);}
+  .cal-addempty{color:var(--text-sub);font-size:13px;}
+  .cal-add-modal{max-width:460px;max-height:86vh;overflow-y:auto;}
+  .cal-modal-form{display:flex;flex-direction:column;gap:6px;margin-bottom:6px;}
+  .cal-modal-label{font-size:12px;font-weight:800;color:var(--text-sub);margin-top:6px;}
+  .cal-modal-select,.cal-modal-input{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;font-size:14px;font-family:inherit;color:var(--text);background:#fff;}
+  .cal-modal-select{font-weight:700;cursor:pointer;}
+  .cal-modal-select:disabled{color:var(--gray);background:var(--gray-light);cursor:default;}
+  .cal-modal-input{background:var(--gray-light);}
+  .cal-modal-select:focus,.cal-modal-input:focus{outline:none;border-color:var(--accent);background:#fff;}
+  .cal-modal-sub{font-size:12px;font-weight:800;color:var(--navy-700);margin:16px 0 8px;}
+  .cal-modal-none{font-size:12.5px;color:var(--text-sub);margin:16px 0 4px;}
+  .cal-modal-list{display:flex;flex-direction:column;gap:7px;}
+  .cmt{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--gray-light);cursor:pointer;flex-wrap:wrap;}
+  .cmt:hover{border-color:var(--navy-600);}
+  .cmt .proj-tag{font-size:11px;font-weight:700;color:var(--navy-700);background:var(--navy-100);padding:2px 8px;border-radius:6px;}
+  .cmt-title{flex:1;min-width:90px;font-size:13.5px;font-weight:700;color:var(--text);}
+  .cmt-title.done{text-decoration:line-through;color:var(--gray);}
+  .cmt .row-status{margin-left:auto;}
   @media (max-width:620px){ .cal-cell{min-height:62px;} .cal-chip{font-size:9.5px;padding:1px 4px;} .cal-grid{padding:7px;} .cal-weeks,.cal-head-row{gap:4px;} }
 
   /* ---------- 확인창 / 토스트 ---------- */
@@ -365,13 +394,13 @@
       '</div>',
     '</div>',
     '<div class="tabbar">',
-      '<div class="tab active" data-tab="all">카테고리별 업무 <span class="count" id="countAll">0</span></div>',
+      '<div class="tab active" data-tab="calendar">캘린더</div>',
+      '<div class="tab" data-tab="all">카테고리별 업무 <span class="count" id="countAll">0</span></div>',
       '<div class="tab" data-tab="today">오늘의 할일 <span class="count" id="countToday">0</span></div>',
-      '<div class="tab" data-tab="calendar">캘린더</div>',
       '<div class="tab" data-tab="mission">Mission Complete <span class="count" id="countMission">0</span></div>',
     '</div>',
     '<div class="content">',
-      '<div id="view-all">',
+      '<div id="view-all" style="display:none;">',
         '<div class="catbar">',
           '<input type="text" id="newCatInput" placeholder="새 카테고리 이름 (예: 해외대학 MOU, 교환학생 파견)">',
           '<button class="btn btn-primary" id="btnAddCat">＋ 카테고리 추가</button>',
@@ -400,7 +429,7 @@
         '</div>',
         '<div id="todayList"></div>',
       '</div>',
-      '<div id="view-calendar" style="display:none;">',
+      '<div id="view-calendar">',
         '<div class="cal-bar">',
           '<button id="calPrev" title="이전 달">◀</button>',
           '<div class="cal-title" id="calTitle"></div>',
@@ -424,6 +453,16 @@
         '</div>',
       '</div>',
     '</div>',
+    '<div class="overlay" id="calAddOverlay">',
+      '<div class="modal cal-add-modal">',
+        '<h3 id="calAddHeading">업무 추가</h3>',
+        '<div id="calAddBody"></div>',
+        '<div class="modal-actions">',
+          '<button class="btn btn-outline" id="calAddCancel">닫기</button>',
+          '<button class="btn btn-primary" id="calAddOk">＋ 추가</button>',
+        '</div>',
+      '</div>',
+    '</div>',
     '<div id="catFocus">',
       '<div class="focus-panel">',
         '<div class="focus-bar"><button id="catFocusClose">✕ 닫기</button></div>',
@@ -438,12 +477,14 @@
   var artifactAPI = null, downloadsAPI = null;
   var pubTimer = null;
   var embeddedEmptyOnLoad = false;
-  var currentTab = "all";
+  var currentTab = "calendar";
   var currentStatusFilter = "전체";
   var selectedCat = "전체"; /* 상단 드롭다운으로 고른 카테고리 */
   var selectedDate = null; /* 오늘의 할일 탭에서 보고 있는 날짜 (YYYY-MM-DD) */
   var calMonth = null; /* 캘린더 탭에서 보고 있는 달 (YYYY-MM) */
   var calSelectedDay = null; /* 캘린더에서 선택한 날짜 (YYYY-MM-DD) */
+  var calAddCat = null; /* 캘린더에서 새 업무 추가 시 고른 카테고리 */
+  var calAddSub = ""; /* 캘린더에서 새 업무 추가 시 고른 하위 카테고리 */
   var focusAddCat = null; /* 렌더 후 이 카테고리 입력칸에 포커스 */
 
   /* ===== id ===== */
@@ -926,15 +967,65 @@
   }
   function renderCalDetail(){
     var el=document.getElementById("calDetail"); if(!el) return;
-    if(!calSelectedDay){ el.innerHTML='<div class="cal-hint">날짜를 누르면 그 날 마감인 업무를 모아 볼 수 있어요. 업무를 누르면 크게 열려 바로 수정할 수 있어요.</div>'; return; }
+    el.innerHTML='<div class="cal-hint">날짜를 누르면 그 날짜로 새 업무를 추가하는 창이 열려요. 달력 안의 업무를 누르면 크게 열려 바로 수정할 수 있어요.</div>';
+  }
+  /* 캘린더 날짜 클릭 -> 추가 팝업 */
+  function calModalTasksHtml(){
     var order={"진행중":0,"예정":1,"완료":2};
     var tasks=data.tasks.filter(function(t){ return t.due===calSelectedDay; }).sort(function(a,b){ return (order[a.status]||9)-(order[b.status]||9); });
-    var html='<div class="today-section-title">'+fmtDate(calSelectedDay)+' 마감 업무 <span class="n">'+tasks.length+'건</span></div>';
-    if(tasks.length===0){ el.innerHTML=html+'<div class="empty">이 날 마감인 업무가 없어요.</div>'; return; }
-    html+='<div class="today-list">';
-    tasks.forEach(function(t){ html+=tCard(t, t.due); });
-    html+='</div>';
-    el.innerHTML=html;
+    if(tasks.length===0){ return '<div class="cal-modal-none">이 날 마감인 업무가 아직 없어요.</div>'; }
+    var h='<div class="cal-modal-sub">이 날 마감 업무 '+tasks.length+'건</div><div class="cal-modal-list">';
+    tasks.forEach(function(t){
+      h+='<div class="cmt" data-task="'+t.id+'">';
+      h+='<span class="proj-tag">'+escapeHtml(catName(t.catId))+'</span>';
+      h+='<span class="cmt-title'+(t.status==="완료"?" done":"")+'">'+escapeHtml(t.title)+'</span>';
+      h+=statusSelectHtml("row-status", t.status).replace("<select ", '<select data-task="'+t.id+'" ');
+      h+='</div>';
+    });
+    h+='</div>';
+    return h;
+  }
+  function calModalFormHtml(){
+    if(data.categories.length===0){ return '<div class="cal-addempty">먼저 카테고리별 업무 탭에서 카테고리를 하나 만들어 주세요.</div>'; }
+    if(!calAddCat || !data.categories.some(function(c){return c.id===calAddCat;})){ calAddCat=data.categories[0].id; }
+    var cat=data.categories.find(function(c){return c.id===calAddCat;});
+    var subs=(cat&&cat.subs)||[];
+    if(calAddSub && !subs.some(function(s){return s.id===calAddSub;})){ calAddSub=""; }
+    var catOpts=data.categories.map(function(c){ return '<option value="'+c.id+'"'+(c.id===calAddCat?' selected':'')+'>'+escapeHtml(c.name)+'</option>'; }).join("");
+    var subOpts='<option value=""'+(calAddSub===""?' selected':'')+'>기본</option>'+subs.map(function(s){ return '<option value="'+s.id+'"'+(s.id===calAddSub?' selected':'')+'>'+escapeHtml(s.name)+'</option>'; }).join("");
+    var h='<div class="cal-modal-form">';
+    h+='<label class="cal-modal-label">카테고리</label>';
+    h+='<select id="calModalCat" class="cal-modal-select">'+catOpts+'</select>';
+    h+='<label class="cal-modal-label">하위 카테고리</label>';
+    h+='<select id="calModalSub" class="cal-modal-select"'+(subs.length===0?' disabled':'')+'>'+subOpts+'</select>';
+    h+='<label class="cal-modal-label">업무 내용</label>';
+    h+='<input id="calModalTitle" class="cal-modal-input" placeholder="할 일 내용을 입력하고 Enter">';
+    h+='</div>';
+    return h;
+  }
+  function renderCalAdd(){
+    var body=document.getElementById("calAddBody"); if(!body) return;
+    var head=document.getElementById("calAddHeading"); if(head) head.textContent=fmtDate(calSelectedDay)+" 마감 업무 추가";
+    body.innerHTML=calModalFormHtml()+calModalTasksHtml();
+  }
+  function openCalAdd(day){
+    calSelectedDay=day;
+    document.getElementById("calAddOverlay").classList.add("show");
+    renderCalendar(); renderCalAdd();
+    var ti=document.getElementById("calModalTitle"); if(ti) ti.focus();
+  }
+  function closeCalAdd(){ var o=document.getElementById("calAddOverlay"); if(o) o.classList.remove("show"); }
+  function addTaskFromCalendar(){
+    var titleEl=document.getElementById("calModalTitle"); if(!titleEl) return;
+    var title=titleEl.value.trim();
+    if(!title){ showToast("업무 내용을 입력해 주세요"); titleEl.focus(); return; }
+    if(!calAddCat || !data.categories.some(function(c){return c.id===calAddCat;})){ showToast("카테고리를 먼저 선택해 주세요"); return; }
+    var mino=null; data.tasks.forEach(function(t){ if(t.catId===calAddCat && typeof t.order==="number"){ if(mino===null||t.order<mino) mino=t.order; } });
+    var task={id:tid(),catId:calAddCat,title:title,due:calSelectedDay,status:"예정",memo:"",order:(mino===null?0:mino-1),createdAt:Date.now()};
+    if(calAddSub) task.subId=calAddSub;
+    data.tasks.push(task);
+    scheduleSave(); render(); renderCalAdd(); showToast("추가했어요");
+    var t2=document.getElementById("calModalTitle"); if(t2) t2.focus();
   }
 
   function render(){ renderAll(); renderToday(); renderCalendar(); renderMission(); renderFocus(); }
@@ -1151,7 +1242,11 @@
     /* 확대 화면 닫기 */
     document.getElementById("catFocusClose").addEventListener("click", closeFocus);
     document.getElementById("catFocus").addEventListener("click", function(e){ if(e.target.id==="catFocus") closeFocus(); });
-    document.addEventListener("keydown", function(e){ if(e.key==="Escape" && focusedCatId) closeFocus(); });
+    document.addEventListener("keydown", function(e){
+      if(e.key!=="Escape") return;
+      if(document.getElementById("calAddOverlay").classList.contains("show")){ closeCalAdd(); return; }
+      if(focusedCatId) closeFocus();
+    });
 
     /* 오늘의 할일: 상태 변경 */
     document.getElementById("todayList").addEventListener("change",function(e){
@@ -1169,6 +1264,7 @@
 
     /* 캘린더: 달 이동 */
     calMonth=monthStr();
+    calSelectedDay=todayStr();
     document.getElementById("calPrev").addEventListener("click",function(){ calMonth=shiftMonth(calMonth||monthStr(),-1); renderCalendar(); });
     document.getElementById("calNext").addEventListener("click",function(){ calMonth=shiftMonth(calMonth||monthStr(),1); renderCalendar(); });
     document.getElementById("calToday").addEventListener("click",function(){ calMonth=monthStr(); calSelectedDay=todayStr(); renderCalendar(); });
@@ -1178,18 +1274,44 @@
       var chip=e.target.closest&&e.target.closest(".cal-chip");
       if(chip){ var t=findTask(chip.getAttribute("data-task")); if(t){ calSelectedDay=t.due; openFocus(t.catId); renderCalendar(); } return; }
       var cell=e.target.closest&&e.target.closest(".cal-cell");
-      if(cell && !cell.classList.contains("blank")){ calSelectedDay=cell.getAttribute("data-day"); renderCalendar(); }
+      if(cell && !cell.classList.contains("blank")){ openCalAdd(cell.getAttribute("data-day")); }
     });
+
+    /* 캘린더 추가 팝업 */
+    var cao=document.getElementById("calAddOverlay");
+    document.getElementById("calAddOk").addEventListener("click", addTaskFromCalendar);
+    document.getElementById("calAddCancel").addEventListener("click", closeCalAdd);
+    cao.addEventListener("click", function(e){ if(e.target===cao) closeCalAdd(); });
+    cao.addEventListener("change", function(e){
+      var el=e.target;
+      if(el.id==="calModalCat"){ calAddCat=el.value; calAddSub=""; renderCalAdd(); return; }
+      if(el.id==="calModalSub"){ calAddSub=el.value; return; }
+      if(el.classList.contains("row-status")){ var t=findTask(el.getAttribute("data-task")); if(t){ setStatus(t, el.value); scheduleSave(); render(); renderCalAdd(); } }
+    });
+    cao.addEventListener("click", function(e){
+      if(e.target.closest&&e.target.closest(".row-status")) return;
+      var row=e.target.closest&&e.target.closest(".cmt");
+      if(row){ var t=findTask(row.getAttribute("data-task")); if(t){ closeCalAdd(); openFocus(t.catId); } }
+    });
+    cao.addEventListener("keydown", function(e){ if(e.key==="Enter" && e.target.id==="calModalTitle"){ addTaskFromCalendar(); } });
     var cd=document.getElementById("calDetail");
     cd.addEventListener("change",function(e){
-      var el=e.target; if(!el.classList.contains("row-status")) return;
+      var el=e.target;
+      if(el.classList.contains("cal-add-cat")){ calAddCat=el.value; calAddSub=""; renderCalDetail(); return; }
+      if(el.classList.contains("cal-add-sub")){ calAddSub=el.value; return; }
+      if(!el.classList.contains("row-status")) return;
       var t=findTask(el.getAttribute("data-task")); if(!t) return;
       setStatus(t, el.value); scheduleSave(); render();
     });
     cd.addEventListener("click",function(e){
+      if(e.target.classList&&e.target.classList.contains("cal-add-btn")){ addTaskFromCalendar(); return; }
+      if(e.target.closest&&e.target.closest(".cal-addbox")) return;
       if(e.target.closest&&e.target.closest(".row-status")) return;
       var card=e.target.closest&&e.target.closest(".tcard"); if(!card) return;
       var t=findTask(card.getAttribute("data-task")); if(t){ openFocus(t.catId); }
+    });
+    cd.addEventListener("keydown",function(e){
+      if(e.key==="Enter" && e.target.classList && e.target.classList.contains("cal-add-title")){ addTaskFromCalendar(); }
     });
 
     /* Mission Complete: 업무 되돌리기/수정/삭제 */
